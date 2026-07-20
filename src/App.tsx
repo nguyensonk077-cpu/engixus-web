@@ -41,7 +41,16 @@ const PARTNER_LOGOS = [
 type PageState = "home" | "courses" | "lab" | "roadmap" | "about" | "services" | "tuition" | "payment" | "news" | "forum" | "student";
 
 export default function App() {
-  const [currentUser, setCurrentUser] = useState<{ name: string; email: string; avatar?: string } | null>(null);
+  const [currentUser, setCurrentUser] = useState<{ 
+    name: string; 
+    email: string; 
+    avatar?: string;
+    role?: "Guest" | "Pending Verification" | "Verified Student" | "Instructor" | "Administrator";
+    provider?: "email" | "google" | "github" | "microsoft" | "apple";
+    joinedDate?: string;
+    phone?: string;
+    country?: string;
+  } | null>(null);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [loginTab, setLoginTab] = useState<"login" | "register">("login");
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
@@ -106,12 +115,22 @@ export default function App() {
       const loggedIn = localStorage.getItem("student_logged_in") === "true";
       if (loggedIn) {
         const savedName = localStorage.getItem("student_name") || "Học viên ENGIXUS";
-        const savedEmail = localStorage.getItem("student_email") || "son@engixus.edu.vn";
-        const savedProvider = localStorage.getItem("auth_provider") || "email";
+        const savedEmail = localStorage.getItem("student_email") || "student@engixus.edu.vn";
+        const savedProvider = localStorage.getItem("auth_provider") as any || "email";
+        
+        // Find in local database to load detailed info
+        const users = JSON.parse(localStorage.getItem("engixus_users") || "[]");
+        const found = users.find((u: any) => u.email.toLowerCase() === savedEmail.toLowerCase());
+        
         setCurrentUser({
-          name: savedName,
+          name: found ? found.fullName : savedName,
           email: savedEmail,
-          avatar: savedProvider === "google" ? "G" : savedProvider === "github" ? "GH" : undefined
+          avatar: savedProvider === "google" ? "G" : savedProvider === "github" ? "GH" : undefined,
+          role: found ? found.role : "Verified Student",
+          provider: savedProvider,
+          joinedDate: found ? found.joinedDate : "20/07/2026",
+          phone: found ? found.phone : undefined,
+          country: found ? found.country : "Vietnam"
         });
       } else {
         setCurrentUser(null);

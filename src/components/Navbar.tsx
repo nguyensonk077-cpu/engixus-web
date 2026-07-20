@@ -36,11 +36,11 @@ export default function Navbar({
   onOpenLogin
 }: NavbarProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeMega, setActiveMega] = useState<"dao-tao" | "trung-tam" | "cong-dong" | null>(null);
+  const [activeMega, setActiveMega] = useState<"dao-tao" | "services" | "cong-dong" | null>(null);
   
   // Mobile Accordion state
   const [mobileDaoTaoOpen, setMobileDaoTaoOpen] = useState(false);
-  const [mobileTrungTamOpen, setMobileTrungTamOpen] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [mobileCongDongOpen, setMobileCongDongOpen] = useState(false);
 
   // Close mobile menu on navigate
@@ -88,9 +88,8 @@ export default function Navbar({
         return {
           daoTao: "Đào Tạo",
           courses: "Khóa Học",
-          roadmap: "Lộ Trình",
+          roadmap: "Lộ Trình Học Tập",
           explore: "Khám Phá",
-          center: "Trung Tâm",
           community: "Cộng Đồng",
           about: "Liên Hệ",
           login: "Đăng Nhập",
@@ -98,25 +97,26 @@ export default function Navbar({
           services: "Dịch Vụ",
           tuition: "Học Phí",
           payment: "Thanh Toán",
-          news: "Tin Tức",
-          forum: "Diễn Đàn"
+          studentPortal: "Cổng Học Viên",
+          news: "Tin Tức Công Nghệ",
+          forum: "Diễn Đàn Bán Dẫn"
         };
       case "en":
         return {
-          daoTao: "Academia",
+          daoTao: "Training",
           courses: "Courses",
-          roadmap: "Roadmaps",
+          roadmap: "Learning Roadmap",
           explore: "Explore",
-          center: "Edu Center",
           community: "Community",
           about: "Contact",
           login: "Log In",
           register: "Register",
           services: "Services",
           tuition: "Tuition",
-          payment: "Payments",
-          news: "Silicon Blog",
-          forum: "Tech Forum"
+          payment: "Payment",
+          studentPortal: "Student Portal",
+          news: "Technology News",
+          forum: "Semiconductor Forum"
         };
       case "zh":
         return {
@@ -124,14 +124,14 @@ export default function Navbar({
           courses: "精品课程",
           roadmap: "学习路线",
           explore: "探索实验室",
-          center: "学生中心",
           community: "社区论坛",
           about: "联系我们",
           login: "登录",
           register: "注册",
           services: "技术服务",
-          tuition: "学费标准",
+          tuition: "课程学费",
           payment: "在线支付",
+          studentPortal: "学生门户",
           news: "行业快讯",
           forum: "讨论社区"
         };
@@ -141,14 +141,14 @@ export default function Navbar({
           courses: "전문 과정",
           roadmap: "로드맵",
           explore: "실습 실험실",
-          center: "지원 센터",
           community: "커뮤니티",
           about: "문의하기",
           login: "로그인",
           register: "회원가입",
           services: "제공 서비스",
-          tuition: "수강료 안내",
+          tuition: "학비 안내",
           payment: "간편 결제",
+          studentPortal: "학생 포털",
           news: "반도체 뉴스",
           forum: "학습 포럼"
         };
@@ -177,17 +177,27 @@ export default function Navbar({
         </div>
 
         {/* Center: NAVIGATION LINKS (Desktop only) */}
-        <nav className="hidden lg:flex items-center gap-1 xl:gap-2 font-sans font-bold text-xs">
+        <nav className="hidden lg:flex items-center gap-1 xl:gap-2.5 2xl:gap-5 font-sans font-bold text-[11px] xl:text-xs flex-nowrap">
           
-          {/* Menu 1: Đào tạo (Hover Mega Menu) */}
+          {/* Menu 0: Home */}
+          <button 
+            onClick={() => onNavigate("home")}
+            className={`px-2 xl:px-3 py-2 rounded-xl transition-all duration-300 cursor-pointer hover:bg-white/5 whitespace-nowrap ${
+              page === "home" ? `${getAccentTextClass(accentColor)} bg-white/5` : "text-gray-400 hover:text-white"
+            }`}
+          >
+            {language === "vi" ? "Trang Chủ" : language === "en" ? "Home" : language === "zh" ? "首页" : "홈"}
+          </button>
+
+          {/* Menu 1: Đào tạo / Training (Hover Mega Menu) */}
           <div 
             className="relative"
             onMouseEnter={() => setActiveMega("dao-tao")}
             onMouseLeave={() => setActiveMega(null)}
           >
             <button 
-              className={`px-3 py-2 rounded-xl transition-all cursor-pointer hover:bg-white/5 flex items-center gap-1 ${
-                page === "courses" ? `${getAccentTextClass(accentColor)} bg-white/5` : "text-gray-400 hover:text-white"
+              className={`px-2 xl:px-3 py-2 rounded-xl transition-all duration-300 cursor-pointer hover:bg-white/5 flex items-center gap-1 whitespace-nowrap ${
+                page === "courses" || page === "roadmap" ? `${getAccentTextClass(accentColor)} bg-white/5` : "text-gray-400 hover:text-white"
               }`}
             >
               <span>{menu.daoTao}</span>
@@ -212,40 +222,26 @@ export default function Navbar({
 
                   {/* 📖 Khóa học */}
                   <div 
-                    onClick={() => { setActiveMega(null); onNavigate("courses", "course-list-anchor"); }}
+                    onClick={() => { setActiveMega(null); onNavigate("courses"); }}
                     className="group flex items-center justify-between px-3 py-2 rounded-lg hover:bg-white/5 transition-all cursor-pointer"
                   >
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2.5 font-sans font-bold">
                       <span className="text-sm">📖</span>
-                      <span className="text-xs font-bold text-gray-300 group-hover:text-white transition-colors">{menu.courses}</span>
+                      <span className="text-xs text-gray-300 group-hover:text-white transition-colors">{menu.courses}</span>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-gray-600 group-hover:text-gray-400 group-hover:translate-x-0.5 transition-all" />
                   </div>
 
                   {/* 🛣️ Lộ trình */}
                   <div 
-                    onClick={() => { setActiveMega(null); onNavigate("courses", "roadmap-anchor"); }}
+                    onClick={() => { setActiveMega(null); onNavigate("roadmap"); }}
                     className="group flex items-center justify-between px-3 py-2 rounded-lg hover:bg-white/5 transition-all cursor-pointer"
                   >
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2.5 font-sans font-bold">
                       <span className="text-sm">🛣️</span>
-                      <span className="text-xs font-bold text-gray-300 group-hover:text-white transition-colors">{menu.roadmap}</span>
+                      <span className="text-xs text-gray-300 group-hover:text-white transition-colors">{menu.roadmap}</span>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-gray-600 group-hover:text-gray-400 group-hover:translate-x-0.5 transition-all" />
-                  </div>
-
-                  <div className="border-t border-white/5 my-1" />
-
-                  {/* → Academy */}
-                  <div 
-                    onClick={() => { setActiveMega(null); onNavigate("courses"); }}
-                    className="group flex items-center justify-between px-3 py-2 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/10 hover:border-indigo-500/20 transition-all cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-xs">→</span>
-                      <span className="text-xs font-black text-indigo-300 group-hover:text-indigo-200 transition-colors">Academy</span>
-                    </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-indigo-400 group-hover:translate-x-0.5 transition-all" />
                   </div>
 
                 </motion.div>
@@ -253,10 +249,10 @@ export default function Navbar({
             </AnimatePresence>
           </div>
 
-          {/* Menu 3: Khám phá (Interactive Lab) */}
+          {/* Menu 2: Khám phá (Interactive Lab) */}
           <button 
             onClick={() => onNavigate("lab")}
-            className={`px-3 py-2 rounded-xl transition-all cursor-pointer hover:bg-white/5 flex items-center gap-1.5 ${
+            className={`px-2 xl:px-3 py-2 rounded-xl transition-all duration-300 cursor-pointer hover:bg-white/5 flex items-center gap-1.5 whitespace-nowrap ${
               page === "lab" ? "text-emerald-400 bg-white/5" : "text-gray-400 hover:text-white"
             }`}
           >
@@ -264,80 +260,70 @@ export default function Navbar({
             {menu.explore}
           </button>
 
-          {/* Menu 4: Trung tâm (Hover Mega Menu) */}
+          {/* Menu 3: Dịch vụ / Services (Hover Mega Menu) */}
           <div 
             className="relative"
-            onMouseEnter={() => setActiveMega("trung-tam")}
+            onMouseEnter={() => setActiveMega("services")}
             onMouseLeave={() => setActiveMega(null)}
           >
             <button 
-              className={`px-3 py-2 rounded-xl transition-all cursor-pointer hover:bg-white/5 flex items-center gap-1 ${
-                page === "services" || page === "tuition" ? `${getAccentTextClass(accentColor)} bg-white/5` : "text-gray-400 hover:text-white"
+              className={`px-2 xl:px-3 py-2 rounded-xl transition-all duration-300 cursor-pointer hover:bg-white/5 flex items-center gap-1 whitespace-nowrap ${
+                page === "services" || page === "tuition" || page === "payment" ? `${getAccentTextClass(accentColor)} bg-white/5` : "text-gray-400 hover:text-white"
               }`}
             >
-              <span>{menu.center}</span>
+              <span>{menu.services}</span>
               <ChevronDown className="w-3 h-3 text-gray-500" />
             </button>
 
-            {/* Mega Menu container */}
             <AnimatePresence>
-              {activeMega === "trung-tam" && (
+              {activeMega === "services" && (
                 <motion.div
                   initial={{ opacity: 0, y: 12, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 12, scale: 0.98 }}
-                  transition={{ duration: 0.18, ease: "easeOut" }}
-                  className="absolute left-1/2 -translate-x-1/2 mt-2 w-[480px] rounded-2xl border border-white/10 bg-[#090d1e]/95 p-4 shadow-2xl backdrop-blur-xl z-50 grid grid-cols-1 gap-2"
+                  transition={{ duration: 0.15, ease: "easeOut" }}
+                  className="absolute left-1/2 -translate-x-1/2 mt-2 w-72 rounded-xl border border-white/10 bg-[#090d1e]/95 p-3 shadow-2xl backdrop-blur-xl z-50 flex flex-col gap-1 text-left"
                 >
-                  {/* Card 1: Dịch vụ */}
+                  <div className="text-[10px] font-mono tracking-widest text-gray-500 px-3 pt-1 pb-1 uppercase select-none font-bold">
+                    {menu.services}
+                  </div>
+                  
+                  <div className="border-t border-white/5 my-1" />
+
+                  {/* 🛠️ Dịch vụ */}
                   <div 
                     onClick={() => { setActiveMega(null); onNavigate("services"); }}
-                    className={`group flex items-center justify-between p-3 rounded-xl bg-white/5 border border-transparent hover:bg-white/10 ${getAccentHoverBorderClass(accentColor)} transition-all cursor-pointer`}
+                    className="group flex items-center justify-between px-3 py-2 rounded-lg hover:bg-white/5 transition-all cursor-pointer"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${getAccentBgClass(accentColor)}`}>
-                        <Layers className="w-4.5 h-4.5" />
-                      </div>
-                      <div className="text-left">
-                        <span className="text-xs font-bold text-white block group-hover:text-indigo-300 transition-colors">{menu.services}</span>
-                        <span className="text-[10px] text-gray-400 block mt-0.5">Dịch vụ CAD/EDA, Tape-out multi-project wafer</span>
-                      </div>
+                    <div className="flex items-center gap-2.5 font-sans font-bold">
+                      <Layers className="w-4 h-4 text-indigo-400" />
+                      <span className="text-xs text-gray-300 group-hover:text-white transition-colors">{menu.services}</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-gray-500 group-hover:translate-x-0.5 transition-transform" />
+                    <ChevronRight className="w-3.5 h-3.5 text-gray-600 group-hover:text-gray-400 group-hover:translate-x-0.5 transition-all" />
                   </div>
 
-                  {/* Card 2: Học phí */}
+                  {/* 🎓 Học phí */}
                   <div 
                     onClick={() => { setActiveMega(null); onNavigate("tuition"); }}
-                    className={`group flex items-center justify-between p-3 rounded-xl bg-white/5 border border-transparent hover:bg-white/10 ${getAccentHoverBorderClass(accentColor)} transition-all cursor-pointer`}
+                    className="group flex items-center justify-between px-3 py-2 rounded-lg hover:bg-white/5 transition-all cursor-pointer"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                        <GraduationCap className="w-4.5 h-4.5" />
-                      </div>
-                      <div className="text-left">
-                        <span className="text-xs font-bold text-white block group-hover:text-emerald-300 transition-colors">{menu.tuition}</span>
-                        <span className="text-[10px] text-gray-400 block mt-0.5">Học phí ưu đãi, học bổng ENGIXUS Elite</span>
-                      </div>
+                    <div className="flex items-center gap-2.5 font-sans font-bold">
+                      <GraduationCap className="w-4 h-4 text-emerald-400" />
+                      <span className="text-xs text-gray-300 group-hover:text-white transition-colors">{menu.tuition}</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-gray-500 group-hover:translate-x-0.5 transition-transform" />
+                    <ChevronRight className="w-3.5 h-3.5 text-gray-600 group-hover:text-gray-400 group-hover:translate-x-0.5 transition-all" />
                   </div>
 
-                  {/* Card 3: Thanh toán */}
+                  {/* 💳 Thanh toán */}
                   <div 
-                    onClick={() => { setActiveMega(null); onNavigate("home", "payment-gateway"); }}
-                    className={`group flex items-center justify-between p-3 rounded-xl bg-white/5 border border-transparent hover:bg-white/10 ${getAccentHoverBorderClass(accentColor)} transition-all cursor-pointer`}
+                    onClick={() => { setActiveMega(null); onNavigate("payment"); }}
+                    className="group flex items-center justify-between px-3 py-2 rounded-lg hover:bg-white/5 transition-all cursor-pointer"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center">
-                        <CreditCard className="w-4.5 h-4.5" />
-                      </div>
-                      <div className="text-left">
-                        <span className="text-xs font-bold text-white block group-hover:text-purple-300 transition-colors">{menu.payment}</span>
-                        <span className="text-[10px] text-gray-400 block mt-0.5">Cổng đóng học phí tự động 24/7 an toàn</span>
-                      </div>
+                    <div className="flex items-center gap-2.5 font-sans font-bold">
+                      <CreditCard className="w-4 h-4 text-purple-400" />
+                      <span className="text-xs text-gray-300 group-hover:text-white transition-colors">{menu.payment}</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-gray-500 group-hover:translate-x-0.5 transition-transform" />
+                    <ChevronRight className="w-3.5 h-3.5 text-gray-600 group-hover:text-gray-400 group-hover:translate-x-0.5 transition-all" />
                   </div>
 
                 </motion.div>
@@ -345,75 +331,58 @@ export default function Navbar({
             </AnimatePresence>
           </div>
 
-          {/* Menu 5: Cộng đồng (Hover Mega Menu) */}
+          {/* Menu 4: Cộng đồng / Community (Hover Mega Menu) */}
           <div 
             className="relative"
             onMouseEnter={() => setActiveMega("cong-dong")}
             onMouseLeave={() => setActiveMega(null)}
           >
             <button 
-              className={`px-3 py-2 rounded-xl transition-all cursor-pointer hover:bg-white/5 flex items-center gap-1 ${
-                page === "forum" ? `${getAccentTextClass(accentColor)} bg-white/5` : "text-gray-400 hover:text-white"
+              className={`px-2 xl:px-3 py-2 rounded-xl transition-all duration-300 cursor-pointer hover:bg-white/5 flex items-center gap-1 whitespace-nowrap ${
+                page === "news" || page === "forum" ? `${getAccentTextClass(accentColor)} bg-white/5` : "text-gray-400 hover:text-white"
               }`}
             >
               <span>{menu.community}</span>
               <ChevronDown className="w-3 h-3 text-gray-500" />
             </button>
 
-            {/* Mega Menu container */}
             <AnimatePresence>
               {activeMega === "cong-dong" && (
                 <motion.div
                   initial={{ opacity: 0, y: 12, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 12, scale: 0.98 }}
-                  transition={{ duration: 0.18, ease: "easeOut" }}
-                  className="absolute left-1/2 -translate-x-1/2 mt-2 w-[520px] rounded-2xl border border-white/10 bg-[#090d1e]/95 p-5 shadow-2xl backdrop-blur-xl z-50 grid grid-cols-2 gap-6"
+                  transition={{ duration: 0.15, ease: "easeOut" }}
+                  className="absolute left-1/2 -translate-x-1/2 mt-2 w-72 rounded-xl border border-white/10 bg-[#090d1e]/95 p-3 shadow-2xl backdrop-blur-xl z-50 flex flex-col gap-1 text-left"
                 >
-                  {/* Left Column: Tin tức */}
-                  <div className="space-y-3.5 text-left border-r border-white/5 pr-4">
-                    <div 
-                      onClick={() => { setActiveMega(null); onNavigate("home", "news"); }}
-                      className="flex items-center gap-2 text-indigo-400 font-extrabold text-xs cursor-pointer hover:text-indigo-300"
-                    >
-                      <Newspaper className="w-4 h-4" />
-                      <span>{menu.news}</span>
+                  <div className="text-[10px] font-mono tracking-widest text-gray-500 px-3 pt-1 pb-1 uppercase select-none font-bold">
+                    {menu.community}
+                  </div>
+                  
+                  <div className="border-t border-white/5 my-1" />
+
+                  {/* 📰 Tin tức */}
+                  <div 
+                    onClick={() => { setActiveMega(null); onNavigate("news"); }}
+                    className="group flex items-center justify-between px-3 py-2 rounded-lg hover:bg-white/5 transition-all cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5 font-sans font-bold">
+                      <Newspaper className="w-4 h-4 text-indigo-400" />
+                      <span className="text-xs text-gray-300 group-hover:text-white transition-colors">{menu.news}</span>
                     </div>
-                    <div className="space-y-2.5">
-                      {["Tin công nghệ", "Sự kiện", "Workshop", "Seminar"].map((sub, i) => (
-                        <div 
-                          key={i} 
-                          onClick={() => { setActiveMega(null); onNavigate("home", "news"); }}
-                          className="text-[11px] text-gray-400 hover:text-white hover:translate-x-0.5 transition-all cursor-pointer flex items-center gap-1.5"
-                        >
-                          <ChevronRight className="w-3 h-3 text-gray-600" />
-                          <span>{sub}</span>
-                        </div>
-                      ))}
-                    </div>
+                    <ChevronRight className="w-3.5 h-3.5 text-gray-600 group-hover:text-gray-400 group-hover:translate-x-0.5 transition-all" />
                   </div>
 
-                  {/* Right Column: Diễn đàn */}
-                  <div className="space-y-3.5 text-left">
-                    <div 
-                      onClick={() => { setActiveMega(null); onNavigate("forum"); }}
-                      className="flex items-center gap-2 text-emerald-400 font-extrabold text-xs cursor-pointer hover:text-emerald-300"
-                    >
-                      <MessageSquare className="w-4 h-4" />
-                      <span>{menu.forum}</span>
+                  {/* 💬 Diễn đàn */}
+                  <div 
+                    onClick={() => { setActiveMega(null); onNavigate("forum"); }}
+                    className="group flex items-center justify-between px-3 py-2 rounded-lg hover:bg-white/5 transition-all cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5 font-sans font-bold">
+                      <MessageSquare className="w-4 h-4 text-emerald-400" />
+                      <span className="text-xs text-gray-300 group-hover:text-white transition-colors">{menu.forum}</span>
                     </div>
-                    <div className="space-y-2.5">
-                      {["Q&A Thảo luận", "Chia sẻ tài liệu", "Việc làm bán dẫn", "Career Path"].map((sub, i) => (
-                        <div 
-                          key={i} 
-                          onClick={() => { setActiveMega(null); onNavigate("forum"); }}
-                          className="text-[11px] text-gray-400 hover:text-white hover:translate-x-0.5 transition-all cursor-pointer flex items-center gap-1.5"
-                        >
-                          <ChevronRight className="w-3 h-3 text-gray-600" />
-                          <span>{sub}</span>
-                        </div>
-                      ))}
-                    </div>
+                    <ChevronRight className="w-3.5 h-3.5 text-gray-600 group-hover:text-gray-400 group-hover:translate-x-0.5 transition-all" />
                   </div>
 
                 </motion.div>
@@ -421,14 +390,24 @@ export default function Navbar({
             </AnimatePresence>
           </div>
 
-          {/* Menu 6: Liên hệ / Về chúng tôi */}
+          {/* Menu 5: Liên hệ / Contact */}
           <button 
             onClick={() => onNavigate("about")}
-            className={`px-3 py-2 rounded-xl transition-all cursor-pointer hover:bg-white/5 ${
+            className={`px-2 xl:px-3 py-2 rounded-xl transition-all duration-300 cursor-pointer hover:bg-white/5 whitespace-nowrap ${
               page === "about" ? `${getAccentTextClass(accentColor)} bg-white/5` : "text-gray-400 hover:text-white"
             }`}
           >
             {menu.about}
+          </button>
+
+          {/* Menu 6: Cổng học viên / Student Portal */}
+          <button 
+            onClick={() => onNavigate("student")}
+            className={`px-2 xl:px-3 py-2 rounded-xl transition-all duration-300 cursor-pointer hover:bg-white/5 whitespace-nowrap ${
+              page === "student" ? `${getAccentTextClass(accentColor)} bg-white/5` : "text-gray-400 hover:text-white"
+            }`}
+          >
+            {menu.studentPortal}
           </button>
 
         </nav>
@@ -520,6 +499,15 @@ export default function Navbar({
           >
             <div className="px-4 py-6 space-y-4 text-left">
               
+              {/* Menu 0: Home */}
+              <button
+                onClick={() => handleMobileNavigate("home")}
+                className="w-full text-left py-2 border-b border-white/5 text-sm font-bold text-gray-300 hover:text-white flex items-center justify-between animate-none"
+              >
+                <span>{language === "vi" ? "Trang Chủ" : language === "en" ? "Home" : language === "zh" ? "首页" : "홈"}</span>
+                <ChevronRight className="w-4 h-4 text-gray-500" />
+              </button>
+
               {/* Menu 1: Đào tạo (Accordion for Mobile) */}
               <div className="border-b border-white/5 pb-1">
                 <button
@@ -539,55 +527,48 @@ export default function Navbar({
                       className="pl-4 pt-1 pb-2 space-y-2 text-xs"
                     >
                       <button
-                        onClick={() => handleMobileNavigate("courses", "course-list-anchor")}
-                        className="w-full text-left py-2 text-gray-400 hover:text-white flex items-center gap-2"
+                        onClick={() => handleMobileNavigate("courses")}
+                        className="w-full text-left py-2 text-gray-400 hover:text-white flex items-center gap-2 animate-none"
                       >
                         <span className="text-sm">📖</span>
                         <span>{menu.courses}</span>
                       </button>
                       <button
-                        onClick={() => handleMobileNavigate("courses", "roadmap-anchor")}
-                        className="w-full text-left py-2 text-gray-400 hover:text-white flex items-center gap-2"
+                        onClick={() => handleMobileNavigate("roadmap")}
+                        className="w-full text-left py-2 text-gray-400 hover:text-white flex items-center gap-2 animate-none"
                       >
                         <span className="text-sm">🛣️</span>
                         <span>{menu.roadmap}</span>
-                      </button>
-                      <button
-                        onClick={() => handleMobileNavigate("courses")}
-                        className="w-full text-left py-2 text-indigo-400 hover:text-white flex items-center gap-2 font-bold"
-                      >
-                        <span className="text-sm">→</span>
-                        <span>Academy</span>
                       </button>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
 
-              {/* Menu 3: Khám phá */}
+              {/* Menu 2: Khám phá */}
               <button
                 onClick={() => handleMobileNavigate("lab")}
                 className="w-full text-left py-2 border-b border-white/5 text-sm font-bold text-gray-300 hover:text-white flex items-center justify-between"
               >
-                <span className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span className="flex items-center gap-2 animate-none">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                   {menu.explore}
                 </span>
                 <ChevronRight className="w-4 h-4 text-gray-500" />
               </button>
 
-              {/* Menu 4: Trung tâm (Accordion) */}
+              {/* Menu 3: Dịch vụ (Accordion for Mobile) */}
               <div className="border-b border-white/5 pb-1">
                 <button
-                  onClick={() => setMobileTrungTamOpen(!mobileTrungTamOpen)}
+                  onClick={() => setMobileServicesOpen(!mobileServicesOpen)}
                   className="w-full text-left py-2 text-sm font-bold text-gray-300 hover:text-white flex items-center justify-between"
                 >
-                  <span>{menu.center}</span>
-                  <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${mobileTrungTamOpen ? "rotate-180" : ""}`} />
+                  <span>{menu.services}</span>
+                  <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${mobileServicesOpen ? "rotate-180" : ""}`} />
                 </button>
                 
                 <AnimatePresence>
-                  {mobileTrungTamOpen && (
+                  {mobileServicesOpen && (
                     <motion.div
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
@@ -596,21 +577,21 @@ export default function Navbar({
                     >
                       <button
                         onClick={() => handleMobileNavigate("services")}
-                        className="w-full text-left py-1.5 text-gray-400 hover:text-white flex items-center gap-2"
+                        className="w-full text-left py-2 text-gray-400 hover:text-white flex items-center gap-2 animate-none"
                       >
                         <Layers className="w-3.5 h-3.5 text-indigo-400" />
                         <span>{menu.services}</span>
                       </button>
                       <button
                         onClick={() => handleMobileNavigate("tuition")}
-                        className="w-full text-left py-1.5 text-gray-400 hover:text-white flex items-center gap-2"
+                        className="w-full text-left py-2 text-gray-400 hover:text-white flex items-center gap-2 animate-none"
                       >
                         <GraduationCap className="w-3.5 h-3.5 text-emerald-400" />
                         <span>{menu.tuition}</span>
                       </button>
                       <button
-                        onClick={() => handleMobileNavigate("home", "payment-gateway")}
-                        className="w-full text-left py-1.5 text-gray-400 hover:text-white flex items-center gap-2"
+                        onClick={() => handleMobileNavigate("payment")}
+                        className="w-full text-left py-2 text-gray-400 hover:text-white flex items-center gap-2 animate-none"
                       >
                         <CreditCard className="w-3.5 h-3.5 text-purple-400" />
                         <span>{menu.payment}</span>
@@ -620,7 +601,7 @@ export default function Navbar({
                 </AnimatePresence>
               </div>
 
-              {/* Menu 5: Cộng đồng (Accordion) */}
+              {/* Menu 4: Cộng đồng (Accordion for Mobile) */}
               <div className="border-b border-white/5 pb-1">
                 <button
                   onClick={() => setMobileCongDongOpen(!mobileCongDongOpen)}
@@ -639,30 +620,39 @@ export default function Navbar({
                       className="pl-4 pt-1 pb-2 space-y-2 text-xs"
                     >
                       <button
-                        onClick={() => handleMobileNavigate("home", "news")}
-                        className="w-full text-left py-1.5 text-gray-400 hover:text-white flex items-center gap-2"
+                        onClick={() => handleMobileNavigate("news")}
+                        className="w-full text-left py-1.5 text-gray-400 hover:text-white flex items-center gap-2 animate-none"
                       >
-                        <Newspaper className="w-3.5 h-3.5 text-indigo-400" />
-                        <span>{menu.news} (Tin tức)</span>
+                        <span>📰</span>
+                        <span>{menu.news}</span>
                       </button>
                       <button
                         onClick={() => handleMobileNavigate("forum")}
-                        className="w-full text-left py-1.5 text-gray-400 hover:text-white flex items-center gap-2"
+                        className="w-full text-left py-1.5 text-gray-400 hover:text-white flex items-center gap-2 animate-none"
                       >
-                        <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>{menu.forum} (Diễn đàn)</span>
+                        <span>💬</span>
+                        <span>{menu.forum}</span>
                       </button>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
 
-              {/* Menu 6: Liên hệ */}
+              {/* Menu 5: Liên hệ */}
               <button
                 onClick={() => handleMobileNavigate("about")}
-                className="w-full text-left py-2 border-b border-white/5 text-sm font-bold text-gray-300 hover:text-white flex items-center justify-between"
+                className="w-full text-left py-2 border-b border-white/5 text-sm font-bold text-gray-300 hover:text-white flex items-center justify-between animate-none"
               >
                 <span>{menu.about}</span>
+                <ChevronRight className="w-4 h-4 text-gray-500" />
+              </button>
+
+              {/* Menu 6: Cổng học viên */}
+              <button
+                onClick={() => handleMobileNavigate("student")}
+                className="w-full text-left py-2 border-b border-white/5 text-sm font-bold text-gray-300 hover:text-white flex items-center justify-between animate-none"
+              >
+                <span>{menu.studentPortal}</span>
                 <ChevronRight className="w-4 h-4 text-gray-500" />
               </button>
 

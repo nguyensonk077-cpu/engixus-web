@@ -16,7 +16,7 @@ interface MilestoneItem {
   courseId: string;
 }
 
-const ROADMAP_ITEMS: MilestoneItem[] = [
+export const ROADMAP_ITEMS: MilestoneItem[] = [
   {
     id: "step1",
     step: "Bước 01",

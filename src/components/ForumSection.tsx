@@ -28,7 +28,7 @@ interface Comment {
   body: string;
 }
 
-const INITIAL_POSTS: Post[] = [
+export const INITIAL_POSTS: Post[] = [
   {
     id: "post-1",
     category: "UVM",
@@ -99,6 +99,29 @@ export default function ForumSection({ language }: { language: "vi" | "en" | "zh
   const [selectedCat, setSelectedCat] = useState("Tất cả");
   const [searchQuery, setSearchQuery] = useState("");
   const [activePostId, setActivePostId] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    const handleViewPost = (e: Event) => {
+      const customEvent = e as CustomEvent<{ postId: string }>;
+      const targetId = customEvent.detail?.postId;
+      if (targetId) {
+        // Expand the post
+        setActivePostId(targetId);
+        // Reset category and query filter so it shows up
+        setSelectedCat("Tất cả");
+        setSearchQuery("");
+        // Scroll to top of forum
+        setTimeout(() => {
+          const el = document.getElementById(`post-${targetId}`);
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }, 100);
+      }
+    };
+    window.addEventListener("view_forum_post", handleViewPost);
+    return () => window.removeEventListener("view_forum_post", handleViewPost);
+  }, []);
 
   // Post form state
   const [isCreatingPost, setIsCreatingPost] = useState(false);

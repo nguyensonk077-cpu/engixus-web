@@ -62,7 +62,7 @@ const PACKAGES: Package[] = [
   }
 ];
 
-const FAQS = [
+export const FAQS = [
   {
     q: "Học tại ENGIXUS có được thực hành trên phần mềm EDA thật không?",
     a: "Có! 100% học viên tham gia lộ trình Master sẽ được cấp tài khoản SSH truy cập trực tiếp vào hệ thống máy chủ Linux của học viện, đã cấu hình sẵn các công cụ chuẩn công nghiệp như Synopsys VCS, Verdi, Design Compiler để chạy mô phỏng và tổng hợp mạch thực tế."

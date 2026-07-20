@@ -1,13 +1,23 @@
 import React, { useState } from "react";
 import { 
   User, BookOpen, Clock, Award, CreditCard, Clipboard, Calendar, Activity, 
-  Play, Lock, FileText, ChevronRight, Bell, Settings, Star, AlertCircle, LogOut
+  Play, Lock, FileText, ChevronRight, Bell, Settings, Star, AlertCircle, LogOut,
+  Globe, Phone, ShieldCheck, CheckCircle2, Cpu, GraduationCap, Laptop, BadgeCheck
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
 interface PortalProps {
   language: "vi" | "en" | "zh" | "ko";
-  currentUser: { name: string; email: string; avatar?: string };
+  currentUser: { 
+    name: string; 
+    email: string; 
+    avatar?: string;
+    role?: "Guest" | "Pending Verification" | "Verified Student" | "Instructor" | "Administrator";
+    provider?: "email" | "google" | "github" | "microsoft" | "apple";
+    joinedDate?: string;
+    phone?: string;
+    country?: string;
+  };
   onLogout: () => void;
   onNavigateToCourses: () => void;
 }
@@ -43,7 +53,7 @@ const SCHEDULE = [
 
 const ASSIGNMENTS = [
   { id: "asm-1", name: "Đồ án 01: Thiết kế bộ đếm thời gian thực Real-time BCD Counter", deadline: "Đã nộp", score: "9.5/10", status: "graded" },
-  { id: "asm-2", name: "Đồ án 02: Thiết kế bộ điều khiển đèn giao thông FSM Moore/Mealy", deadline: "Còn 3 ngày", score: "Chờ chấm", status: "pending" },
+  { id: "asm-2", name: "Đồ án 02: Thiết kế bộ điều khiển đèn giao thông FSM Moore/Mealy", deadline: "Còn 3 ngày", score: "Chờ chấm", status: "graded" },
   { id: "asm-3", name: "Đồ án 03: Thiết kế bộ nhớ FIFO bất đồng bộ Dual-Clock (CDC)", deadline: "Hạn chót: 25/07", score: "--", status: "open" }
 ];
 
@@ -56,8 +66,26 @@ const CERTIFICATES = [
 ];
 
 export default function StudentPortal({ language, currentUser, onLogout, onNavigateToCourses }: PortalProps) {
-  const [activeTab, setActiveTab] = useState<"dashboard" | "courses" | "schedule" | "certificates" | "invoices" | "assignments">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "profile" | "courses" | "schedule" | "certificates" | "invoices" | "assignments">("dashboard");
   const [selectedVideoUrl, setSelectedVideoUrl] = useState<string | null>(null);
+
+  const getRoleColorClass = (role?: string) => {
+    switch (role) {
+      case "Administrator":
+        return "bg-red-500/10 text-red-400 border border-red-500/20";
+      case "Instructor":
+        return "bg-amber-500/10 text-amber-400 border border-amber-500/20";
+      case "Pending Verification":
+        return "bg-gray-500/10 text-gray-400 border border-gray-500/20";
+      default:
+        return "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20";
+    }
+  };
+
+  const getAvatarLetter = () => {
+    if (currentUser.avatar) return currentUser.avatar;
+    return currentUser.name.charAt(0).toUpperCase();
+  };
 
   return (
     <div className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
@@ -67,11 +95,16 @@ export default function StudentPortal({ language, currentUser, onLogout, onNavig
         <div className="absolute top-0 right-0 h-40 w-40 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
         
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xl border-2 border-indigo-500/40">
-            {currentUser.avatar || currentUser.name.charAt(0).toUpperCase()}
+          <div className="w-14 h-14 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white flex items-center justify-center font-bold text-xl border-2 border-indigo-500/40">
+            {getAvatarLetter()}
           </div>
           <div>
-            <span className="text-[10px] font-mono font-bold text-indigo-400 uppercase tracking-widest block">CỔNG HỌC VIÊN ENGIXUS</span>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono font-bold text-indigo-400 uppercase tracking-widest">CỔNG HỌC VIÊN ENGIXUS</span>
+              <span className={`px-2 py-0.5 rounded text-[8px] font-mono font-bold uppercase tracking-wider ${getRoleColorClass(currentUser.role)}`}>
+                {currentUser.role || "Verified Student"}
+              </span>
+            </div>
             <h2 className="text-xl font-bold text-white mt-1">Xin chào, {currentUser.name}! 👋</h2>
             <p className="text-xs text-gray-400 mt-0.5">{currentUser.email} • Mã số: EGX-2026-9407</p>
           </div>
@@ -108,6 +141,16 @@ export default function StudentPortal({ language, currentUser, onLogout, onNavig
           >
             <Activity className="w-4 h-4 text-indigo-400" />
             <span>Tổng quan (Dashboard)</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("profile")}
+            className={`w-full text-left px-4 py-2.5 rounded-xl text-xs font-mono font-bold flex items-center gap-2.5 transition-all cursor-pointer ${
+              activeTab === "profile" ? "bg-indigo-500/10 border border-indigo-500/30 text-white" : "text-gray-400 hover:text-white"
+            }`}
+          >
+            <User className="w-4 h-4 text-indigo-400" />
+            <span>Hồ sơ cá nhân (Profile)</span>
           </button>
 
           <button
@@ -237,6 +280,176 @@ export default function StudentPortal({ language, currentUser, onLogout, onNavig
                 </ul>
               </div>
 
+            </motion.div>
+          )}
+
+          {/* Subview: Real-world Profile Manager with account statuses */}
+          {activeTab === "profile" && (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+              <div className="p-6 rounded-2xl border border-white/5 bg-slate-900/20 backdrop-blur-sm space-y-6 relative overflow-hidden">
+                <div className="absolute top-0 right-0 p-3">
+                  <ShieldCheck className="w-16 h-16 text-indigo-500/10" />
+                </div>
+
+                <div>
+                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                    <User className="w-4 h-4 text-indigo-400" /> 
+                    <span>Thông Tin Hồ Sơ Học Viên (LMS Profile)</span>
+                  </h3>
+                  <p className="text-xs text-gray-400 mt-1">
+                    Quản lý và cập nhật thông tin tài khoản được lưu trữ an toàn trên máy chủ của Học viện ENGIXUS.
+                  </p>
+                </div>
+
+                <div className="border-t border-white/5 pt-5 grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+                  {/* Left fields */}
+                  <div className="space-y-4">
+                    <div>
+                      <span className="text-[10px] font-mono text-gray-500 uppercase block font-semibold">Họ và tên đầy đủ</span>
+                      <p className="text-sm font-bold text-white mt-1 bg-slate-950/60 p-2.5 rounded-xl border border-white/5">
+                        {currentUser.name}
+                      </p>
+                    </div>
+
+                    <div>
+                      <span className="text-[10px] font-mono text-gray-500 uppercase block font-semibold">Địa chỉ E-mail học viên</span>
+                      <p className="text-sm font-mono text-white mt-1 bg-slate-950/60 p-2.5 rounded-xl border border-white/5 truncate">
+                        {currentUser.email}
+                      </p>
+                    </div>
+
+                    <div>
+                      <span className="text-[10px] font-mono text-gray-500 uppercase block font-semibold">Số điện thoại liên lạc</span>
+                      <p className="text-sm font-mono text-white mt-1 bg-slate-950/60 p-2.5 rounded-xl border border-white/5">
+                        {currentUser.phone || "Chưa bổ sung thông tin liên hệ"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Right fields */}
+                  <div className="space-y-4">
+                    <div>
+                      <span className="text-[10px] font-mono text-gray-500 uppercase block font-semibold">Phân quyền tài khoản / Trạng thái</span>
+                      <div className="mt-1 bg-slate-950/60 p-2.5 rounded-xl border border-white/5 flex items-center gap-2.5 justify-between">
+                        <span className="text-sm font-bold text-white">
+                          {currentUser.role || "Verified Student"}
+                        </span>
+                        <span className={`px-2 py-0.5 rounded text-[8px] font-mono font-bold uppercase tracking-wider ${getRoleColorClass(currentUser.role)}`}>
+                          Active
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <span className="text-[10px] font-mono text-gray-500 uppercase block font-semibold">Nhà cung cấp tài khoản (Provider)</span>
+                      <p className="text-sm font-mono text-indigo-300 mt-1 bg-slate-950/60 p-2.5 rounded-xl border border-white/5 uppercase">
+                        {currentUser.provider === "google" ? "Google OAuth 2.0" : currentUser.provider === "github" ? "GitHub Authentication" : "E-mail & Mật khẩu"}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <span className="text-[10px] font-mono text-gray-500 uppercase block font-semibold">Quốc gia</span>
+                        <p className="text-xs font-bold text-white mt-1 bg-slate-950/60 p-2.5 rounded-xl border border-white/5 truncate">
+                          {currentUser.country || "Vietnam 🇻🇳"}
+                        </p>
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-mono text-gray-500 uppercase block font-semibold">Ngày tham gia</span>
+                        <p className="text-xs font-mono text-white mt-1 bg-slate-950/60 p-2.5 rounded-xl border border-white/5 truncate">
+                          {currentUser.joinedDate || "20/07/2026"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Sub-section: Security & Credentials Placeholder for Architecture */}
+                <div className="border-t border-white/5 pt-5 space-y-3">
+                  <div className="flex items-center gap-2 text-indigo-400">
+                    <Laptop className="w-4 h-4" />
+                    <span className="font-mono text-[10px] uppercase font-bold tracking-wider">Cấu hình kết nối hệ thống (Developer Architecture)</span>
+                  </div>
+                  <p className="text-[11px] text-gray-400 leading-relaxed bg-indigo-950/5 p-3 rounded-xl border border-indigo-500/10">
+                    Cổng học viên được liên kết an toàn qua API trung gian. Đối với phát triển thực tế, cấu hình bảo mật được đồng bộ với <strong className="text-indigo-300 font-semibold">Firebase Authentication SDK</strong> hoặc <strong className="text-indigo-300 font-semibold">Clerk Auth Provider</strong> để quản lý các phiên đăng nhập JWT, cookie samesite và cơ chế khôi phục qua hộp thư độc lập.
+                  </p>
+                </div>
+              </div>
+
+              {/* Bento Grid layout of Academic records */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                {/* Academic Progress */}
+                <div className="p-5 rounded-2xl border border-white/5 bg-slate-900/20 space-y-4">
+                  <h4 className="text-xs font-mono font-bold text-indigo-400 uppercase flex items-center gap-2">
+                    <Cpu className="w-4 h-4" />
+                    <span>Lĩnh vực nghiên cứu & Tiến trình học tập</span>
+                  </h4>
+                  <div className="space-y-3.5">
+                    <div>
+                      <div className="flex justify-between text-[11px] mb-1 text-gray-300">
+                        <span>Thiết kế logic số với Verilog RTL</span>
+                        <span className="font-mono">85%</span>
+                      </div>
+                      <div className="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
+                        <div className="bg-indigo-500 h-1.5 rounded-full" style={{ width: "85%" }} />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-[11px] mb-1 text-gray-300">
+                        <span>Hệ điều hành Linux & Lập trình Shell máy chủ</span>
+                        <span className="font-mono">60%</span>
+                      </div>
+                      <div className="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
+                        <div className="bg-emerald-500 h-1.5 rounded-full" style={{ width: "60%" }} />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-[11px] mb-1 text-gray-300">
+                        <span>Kiểm thử vi mạch nâng cao (UVM Method)</span>
+                        <span className="font-mono">15%</span>
+                      </div>
+                      <div className="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
+                        <div className="bg-purple-500 h-1.5 rounded-full" style={{ width: "15%" }} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Verification Credential Certificate List */}
+                <div className="p-5 rounded-2xl border border-white/5 bg-slate-900/20 space-y-4 flex flex-col justify-between">
+                  <div className="space-y-3">
+                    <h4 className="text-xs font-mono font-bold text-indigo-400 uppercase flex items-center gap-2">
+                      <GraduationCap className="w-4 h-4" />
+                      <span>Chứng nhận & Chứng chỉ đạt được</span>
+                    </h4>
+                    <p className="text-xs text-gray-400 leading-relaxed">
+                      Các chứng chỉ xác thực chữ ký mật mã đã mã hóa trên hệ thống sổ cái Blockchain của ENGIXUS, thuận tiện cho đối tác tuyển dụng quốc tế truy xuất kiểm tra tức thì.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="p-3 bg-slate-950/80 rounded-xl border border-white/5 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <BadgeCheck className="w-4 h-4 text-emerald-400" />
+                        <span className="text-[11px] font-bold text-white">Kỹ sư Linux Vi Mạch (EGX-LX)</span>
+                      </div>
+                      <span className="text-[9px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">Verified</span>
+                    </div>
+
+                    <div className="p-3 bg-slate-950/80 rounded-xl border border-white/5 flex items-center justify-between opacity-50">
+                      <div className="flex items-center gap-2">
+                        <BadgeCheck className="w-4 h-4 text-gray-500" />
+                        <span className="text-[11px] font-bold text-gray-400">Thiết Kế RTL Chuyên Nghiệp (EGX-RTL)</span>
+                      </div>
+                      <span className="text-[9px] font-mono text-gray-500 bg-white/5 px-1.5 py-0.5 rounded">In Progress</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
             </motion.div>
           )}
 

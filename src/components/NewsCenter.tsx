@@ -3,7 +3,7 @@ import { NewsArticle } from "../types";
 import { Clock, Calendar, Video, Share2, Facebook, Twitter, Linkedin, Link2, X, ChevronRight, Play } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
-const NEWS_DATA: NewsArticle[] = [
+export const NEWS_DATA: NewsArticle[] = [
   {
     id: "news-1",
     title: "TSMC Outlines 2nm GAA Nanosheet Node in Hsinchu GigaFab",
@@ -64,6 +64,18 @@ const NEWS_DATA: NewsArticle[] = [
 export default function NewsCenter() {
   const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(null);
   const [copied, setCopied] = useState(false);
+
+  React.useEffect(() => {
+    const handleViewNews = (e: Event) => {
+      const customEvent = e as CustomEvent<{ newsId: string }>;
+      const art = NEWS_DATA.find((item) => item.id === customEvent.detail?.newsId);
+      if (art) {
+        setSelectedArticle(art);
+      }
+    };
+    window.addEventListener("view_news_details", handleViewNews);
+    return () => window.removeEventListener("view_news_details", handleViewNews);
+  }, []);
 
   const handleShareClick = (platform: string) => {
     if (platform === "copy") {

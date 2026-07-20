@@ -6,7 +6,7 @@ import {
 import { Course } from "../types";
 import { motion, AnimatePresence } from "motion/react";
 
-const COURSES_DATA: Course[] = [
+export const COURSES_DATA: Course[] = [
   {
     id: "course-linux",
     title: "Linux for IC Engineers",
@@ -246,6 +246,23 @@ export default function CourseList() {
     return () => {
       window.removeEventListener("storage", handleAccentChange);
       window.removeEventListener("engixus_accent_changed", handleAccentChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleViewCourseDetails = (e: Event) => {
+      const customEvent = e as CustomEvent<{ courseId: string }>;
+      const courseId = customEvent.detail?.courseId;
+      if (courseId) {
+        const found = COURSES_DATA.find(c => c.id === courseId);
+        if (found) {
+          setSelectedCourse(found);
+        }
+      }
+    };
+    window.addEventListener("view_course_details", handleViewCourseDetails);
+    return () => {
+      window.removeEventListener("view_course_details", handleViewCourseDetails);
     };
   }, []);
 

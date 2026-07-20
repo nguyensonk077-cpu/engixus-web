@@ -18,7 +18,7 @@ interface LabDetail {
   };
 }
 
-const LABS_DATA: LabDetail[] = [
+export const LABS_DATA: LabDetail[] = [
   {
     id: "ic-design-lab",
     name: "IC Design Lab (Phòng Lab Thiết Kế Vi Mạch)",

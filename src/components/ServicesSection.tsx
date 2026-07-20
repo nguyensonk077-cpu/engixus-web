@@ -15,7 +15,7 @@ interface ServiceItem {
   rating: number;
 }
 
-const SERVICES_DATA: ServiceItem[] = [
+export const SERVICES_DATA: ServiceItem[] = [
   {
     id: "mentor-11",
     icon: <Users className="w-5 h-5" />,
