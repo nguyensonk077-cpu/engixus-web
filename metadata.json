@@ -1,0 +1,8 @@
+{
+  "name": "Remix: WebCuaSon",
+  "description": "A world-class Semiconductor Education Platform featuring cutting-edge chip design training, an interactive Video Learning Hub, and a cute AI Assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
